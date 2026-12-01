@@ -10,6 +10,7 @@ import unboundedUrl from '@fontsource-variable/unbounded/files/unbounded-latin-w
 import manropeUrl from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 import outlineUrl from '../assets/fonts/unbounded-outline-700.woff2?url';
 import { content, profile, type Lang } from '../data/content';
+import { buildStructuredData } from '../lib/structured-data';
 
 interface Props {
   lang: Lang;
@@ -47,23 +48,7 @@ const robots = noindex
 const googleSiteVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
 const pageTitle = title ?? t.meta.title;
 
-const allSkills = t.skills.groups.flatMap((g) => g.items);
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: profile.fullName,
-  honorificPrefix: t.hero.prefix,
-  alternateName: profile.shortName,
-  url: canonical,
-  image: ogImage,
-  jobTitle: t.hero.role,
-  description: t.meta.description,
-  address: { '@type': 'PostalAddress', addressLocality: 'Aguascalientes', addressCountry: 'MX' },
-  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidad Autónoma de Aguascalientes' },
-  knowsLanguage: ['es', 'en'],
-  knowsAbout: allSkills,
-  sameAs: [profile.linkedin],
-};
+const jsonLd = buildStructuredData({ lang, site, canonical, esUrl, enUrl, ogImage, noindex });
 ---
 
 <!doctype html>
