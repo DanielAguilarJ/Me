@@ -42,10 +42,15 @@ const es = {
     ogLocale: 'es_MX',
     ogLocaleAlt: 'en_US',
     title: 'Ing. Daniel Junco · Energías Renovables · Python, C++ e IA',
+    /**
+     * Meta description, og:description, twitter:description y descripción del JSON-LD.
+     * Google la recorta según el ancho de la pantalla: mejor entre 140 y 160 caracteres.
+     */
     description:
-      'Portafolio de Kevin Daniel Aguilar Junco: ingeniero en Energías Renovables con 3 años de experiencia en Python, C++ e IA. Monitoreo del agua con IoT, visión computacional, datos geoespaciales e investigación de materiales sostenibles.',
+      'Kevin Daniel Aguilar Junco, ingeniero en Energías Renovables en Aguascalientes, México. Usa Python, C++ e IA en monitoreo del agua, IoT y visión computacional.',
     ogImage: '/og/og-es.jpg',
-    ogAlt: 'Globo de partículas 3D con el nombre Daniel Junco',
+    /** Describe la imagen para compartir: incluye el texto que aparece en ella. */
+    ogAlt: 'Ing. Daniel Junco, ingeniero en Energías Renovables (Python, C++ e IA), junto a un globo de partículas con arcos de México a Europa',
   },
   ui: {
     skip: 'Saltar al contenido',
@@ -296,7 +301,7 @@ const es = {
       },
       {
         key: 'modelbuilder',
-        alt: 'Unión eje–cubo con chaveta de partículas, con malla y mapa de esfuerzos',
+        alt: 'Unión eje–cubo de partículas con chaveta paralela, malla de elementos finitos y mapa de esfuerzos',
         kicker: 'Automatización CAE · Python',
         title: 'Model Builder 4.2',
         summary:
@@ -340,7 +345,7 @@ const es = {
       },
       {
         key: 'culturame',
-        alt: 'Mapa de partículas con marcadores y zonas de densidad cultural',
+        alt: 'Mapa urbano de partículas con marcadores y zonas de densidad cultural',
         kicker: 'Multiplataforma · En desarrollo',
         title: 'CulturaMe KMP',
         summary:
@@ -369,7 +374,7 @@ const es = {
         place: 'Aguascalientes, México',
         image: 'robotics',
         alt: 'Engranes de partículas en 3D',
-        text: 'Enseñé Arduino, C/C++ y Python con proyectos prácticos de robótica con sensores, actuadores e introducción a la IA, con metodología STEAM. Preparé participantes para finales regionales de robótica.',
+        text: 'Enseñé Arduino, C/C++ y Python con proyectos prácticos de robótica con sensores, actuadores e introducción a la IA, con metodología STEAM. Preparé a participantes para finales regionales de robótica.',
       },
       {
         year: '2022',
@@ -377,8 +382,8 @@ const es = {
         org: 'WorldBrain México',
         place: 'Aguascalientes, México',
         image: 'marketing',
-        alt: 'Gráfica de barras de partículas en 3D',
-        text: 'Capacité equipos en marketing digital, automatización de campañas, redes sociales y análisis de datos; apliqué Big Data al posicionamiento de marcas.',
+        alt: 'Gráfica de barras de partículas en 3D con una línea de tendencia al alza',
+        text: 'Capacité a equipos en marketing digital, automatización de campañas, redes sociales y análisis de datos; apliqué Big Data al posicionamiento de marcas.',
       },
       {
         year: '2023',
@@ -395,7 +400,7 @@ const es = {
         org: 'TELUS Digital',
         place: 'México',
         image: 'telus',
-        alt: 'Terreno topográfico de partículas con satélite',
+        alt: 'Terreno topográfico de partículas con marcadores de puntos de interés y un satélite',
         text: 'Validación de mapas digitales y puntos de interés con imágenes satelitales y OSINT; evaluación de datos para productos de IA.',
       },
       {
@@ -404,7 +409,7 @@ const es = {
         org: 'AquaGuard',
         place: 'Aguascalientes, México',
         image: 'aquaguard',
-        alt: 'Gota de agua de partículas con ondas',
+        alt: 'Gota de agua de partículas con ondas y una órbita de sensores IoT',
         text: 'Startup de monitoreo del agua con IoT y visión computacional, fundada en la Incubadora de Empresas de la UAA. 2.º lugar en el UAA Entrepreneurial Bootcamp 2024.',
       },
       {
@@ -413,7 +418,7 @@ const es = {
         org: 'University of South Bohemia',
         place: 'Nové Hrady, Rep. Checa',
         image: 'fins',
-        alt: 'Pez de partículas con aletas segmentadas',
+        alt: 'Pez de partículas con las aletas segmentadas por color y recuadros de detección',
         text: 'Proyecto «Fish fins morphology detection and classification using AI» con YOLO, Mask R-CNN y OpenCV.',
       },
       {
@@ -422,7 +427,7 @@ const es = {
         org: 'University of South Bohemia',
         place: 'Nové Hrady, Rep. Checa',
         image: 'fishapp',
-        alt: 'Teléfono de partículas enviando video a un servidor',
+        alt: 'Teléfono de partículas con un pez en pantalla que envía video a un servidor',
         text: 'Proyecto «Mobile app for fish identification»: identificación individual de peces a partir de video con reconocimiento en servidor.',
       },
       {
@@ -431,7 +436,7 @@ const es = {
         org: 'Technische Universität Chemnitz',
         place: 'Chemnitz, Alemania',
         image: 'chemnitz',
-        alt: 'Probeta de tracción de partículas con mapa de esfuerzos',
+        alt: 'Probeta de tracción de partículas con mapa de esfuerzos y curva esfuerzo–deformación',
         text: 'Estancia IAESTE: ensayos mecánicos, simulación y MATLAB para analizar la resistencia y rigidez de materiales en el desarrollo de productos sostenibles.',
       },
     ],
@@ -523,9 +528,9 @@ const en: Content = {
     ogLocaleAlt: 'es_MX',
     title: 'Ing. Daniel Junco · Renewable Energy Engineer · Python, C++ & AI',
     description:
-      'Portfolio of Kevin Daniel Aguilar Junco: Renewable Energy engineer with 3 years of experience in Python, C++ and AI. Water monitoring with IoT, computer vision, geospatial data and sustainable materials research.',
+      'Kevin Daniel Aguilar Junco, a Renewable Energy engineer in Aguascalientes, Mexico. He uses Python, C++ and AI for water monitoring, IoT and computer vision.',
     ogImage: '/og/og-en.jpg',
-    ogAlt: '3D particle globe with the name Daniel Junco',
+    ogAlt: 'Ing. Daniel Junco, Renewable Energy engineer (Python, C++ & AI), next to a particle globe with arcs from Mexico to Europe',
   },
   ui: {
     skip: 'Skip to content',
@@ -704,7 +709,7 @@ const en: Content = {
         place: 'Technische Universität Chemnitz · Germany',
         summary: 'Research stay at the Faculty of Mechanical Engineering, Chair of Machine Elements.',
         bullets: [
-          'Analyzed material resistance and stiffness through mechanical experiments and analytic evaluation in MATLAB.',
+          'Analyzed material strength and stiffness through mechanical experiments and analytic evaluation in MATLAB.',
           'Supported design analysis of component behavior and alternatives through simulation.',
           'Prepared technical documentation of experimental methods and findings in English for the research team.',
         ],
@@ -815,7 +820,7 @@ const en: Content = {
         summary:
           "Directory and map of Aguascalientes' cultural venues for Android, iOS and desktop from a single Kotlin Multiplatform codebase.",
         bullets: [
-          'Custom OpenStreetMap renderer drawn in Compose, accent-insensitive search, filters, "near me" and a cultural-density layer.',
+          'Custom OpenStreetMap renderer drawn in Compose, accent-insensitive search, filters, “near me” and a cultural-density layer.',
           'Works offline and syncs with Supabase in real time. Heat advisories are opt-in and use Open-Meteo.',
           'Native version of the Colectivo Vendaval and IAJU website: it keeps the data and the design and rebuilds everything else.',
         ],
@@ -846,7 +851,7 @@ const en: Content = {
         org: 'WorldBrain Mexico',
         place: 'Aguascalientes, Mexico',
         image: 'marketing',
-        alt: '3D particle bar chart',
+        alt: '3D particle bar chart with a rising trend line',
         text: 'Trained teams in digital marketing, campaign automation, social media management and data analysis; applied Big Data to brand positioning.',
       },
       {
@@ -864,7 +869,7 @@ const en: Content = {
         org: 'TELUS Digital',
         place: 'Mexico',
         image: 'telus',
-        alt: 'Particle topographic terrain with a satellite',
+        alt: 'Particle topographic terrain with point-of-interest markers and a satellite',
         text: 'Validated digital maps and points of interest with satellite imagery and OSINT; evaluated data for AI products.',
       },
       {
@@ -873,7 +878,7 @@ const en: Content = {
         org: 'AquaGuard',
         place: 'Aguascalientes, Mexico',
         image: 'aquaguard',
-        alt: 'Particle water drop with ripples',
+        alt: 'Particle water drop with ripples and an orbit of IoT sensors',
         text: 'Water-monitoring startup using IoT and computer vision, founded at the UAA Business Incubator. 2nd place at the UAA Entrepreneurial Bootcamp 2024.',
       },
       {
@@ -882,7 +887,7 @@ const en: Content = {
         org: 'University of South Bohemia',
         place: 'Nové Hrady, Czech Republic',
         image: 'fins',
-        alt: 'Particle fish with segmented fins',
+        alt: 'Particle fish with color-segmented fins and detection boxes',
         text: 'Project “Fish fins morphology detection and classification using AI” with YOLO, Mask R-CNN and OpenCV.',
       },
       {
@@ -891,7 +896,7 @@ const en: Content = {
         org: 'University of South Bohemia',
         place: 'Nové Hrady, Czech Republic',
         image: 'fishapp',
-        alt: 'Particle phone sending video to a server',
+        alt: 'Particle phone with a fish on screen sending video to a server',
         text: 'Project “Mobile app for fish identification”: individual fish identification from video with server-side recognition.',
       },
       {
@@ -900,7 +905,7 @@ const en: Content = {
         org: 'Technische Universität Chemnitz',
         place: 'Chemnitz, Germany',
         image: 'chemnitz',
-        alt: 'Particle tensile specimen with a stress map',
+        alt: 'Particle tensile specimen with a stress map and a stress–strain curve',
         text: 'IAESTE internship: mechanical testing, simulation and MATLAB to analyze material strength and stiffness for sustainable product development.',
       },
     ],
