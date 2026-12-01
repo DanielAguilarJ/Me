@@ -9,6 +9,7 @@ import {
   VignetteEffect,
 } from 'postprocessing';
 import { Particles } from './Particles';
+import { yieldToMain } from '../core/env';
 
 export type TierName = 'high' | 'medium' | 'mobile' | 'capture';
 
@@ -153,6 +154,57 @@ export class Stage {
       this.composer = null;
       this.bloom = null;
     }
+  }
+
+  /**
+   * Empieza a compilar los shaders de la escena. Con composer la escena se dibuja en su
+   * búfer de entrada, y para un render target three.js usa otra variante del programa que
+   * para el lienzo: se compila la que de verdad se va a usar.
+   */
+  compile(): Promise<unknown> {
+    const { renderer } = this;
+    renderer.setRenderTarget(this.composer?.inputBuffer ?? null);
+    const done = renderer.compileAsync(this.scene, this.camera).catch(() => undefined);
+    renderer.setRenderTarget(null);
+    return done;
+  }
+
+  /**
+   * Deja listos todos los programas antes del primer cuadro real sin que el hilo principal
+   * espere a la GPU: un cuadro sin partículas estrena los shaders (también los del
+   * posprocesado) y luego se espera, cediendo el hilo, a que la GPU termine.
+   */
+  async warmUp() {
+    await this.gpuIdle();
+    const geometry = this.particles.points.geometry;
+    // three.js la calcula en el primer cuadro (para ordenar transparentes); así va en otra tarea.
+    geometry.computeBoundingSphere();
+    await yieldToMain();
+    const range = { ...geometry.drawRange };
+    geometry.setDrawRange(0, 0);
+    this.render(0, 0);
+    geometry.setDrawRange(range.start, range.count);
+    await this.gpuIdle();
+  }
+
+  /** Resuelve cuando la GPU terminó todo lo encolado (fence de WebGL2, sin bloquear). */
+  private gpuIdle(timeout = 3000): Promise<void> {
+    const gl = this.renderer.getContext() as WebGL2RenderingContext;
+    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (!sync) return Promise.resolve();
+    gl.flush();
+    const start = performance.now();
+    return new Promise((resolve) => {
+      const check = () => {
+        if (gl.clientWaitSync(sync, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - start < timeout) {
+          setTimeout(check, 10);
+          return;
+        }
+        gl.deleteSync(sync);
+        resolve();
+      };
+      setTimeout(check, 10);
+    });
   }
 
   get aspect() {
