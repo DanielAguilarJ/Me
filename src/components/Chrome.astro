@@ -75,9 +75,11 @@ const subParts = (text: string) =>
 </div>
 
 <header class="header" data-header>
-  <a class="brand" href="#top" aria-label={`${profile.shortName}: ${t.ui.chapters[0]}`}>
+  <!-- Sin aria-label: el nombre accesible sale del texto visible (WCAG 2.5.3) más el destino oculto. -->
+  <a class="brand" href="#top">
     <span class="brand__mark">DJ</span>
     <span class="brand__name">{profile.shortName}</span>
+    <span class="visually-hidden">: {t.ui.chapters[0]}</span>
   </a>
   <nav class="nav" aria-label={t.ui.menu}>
     <ul>
