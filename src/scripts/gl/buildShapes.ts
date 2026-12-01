@@ -1,45 +1,69 @@
 import type { Particles } from './Particles';
 import { Shape, type ShapeId } from './shapes/ids';
-import { ShapeBuilder, mulberry32 } from './shapes/util';
-import { globe } from './shapes/globe';
-import { turbine } from './shapes/turbine';
-import { network } from './shapes/network';
-import { drop } from './shapes/drop';
-import { fish } from './shapes/fish';
-import { phone } from './shapes/phone';
-import { specimen } from './shapes/specimen';
-import { terrain } from './shapes/terrain';
-import { galaxy, nebula, tunnel } from './shapes/space';
+import { CORE, builder, type Generator, type ShapeWorkerMessage } from './shapes/core';
+import { setTerrainPins } from './shapes/terrain';
+import type { Vec3 } from './shapes/util';
 import { textShape, type TextLine, type ViewInfo } from './shapes/text';
 import { yieldToMain } from '../core/env';
-
-type Generator = (b: ShapeBuilder) => Float32Array;
-
-const CORE: [ShapeId, Generator][] = [
-  [Shape.NEBULA, nebula],
-  [Shape.GLOBE, globe],
-  [Shape.TURBINE, turbine],
-  [Shape.NETWORK, network],
-  [Shape.DROP, drop],
-  [Shape.FISH, fish],
-  [Shape.PHONE, phone],
-  [Shape.SPECIMEN, specimen],
-  [Shape.TERRAIN, terrain],
-  [Shape.TUNNEL, tunnel],
-  [Shape.GALAXY, galaxy],
-];
 
 export const CORE_LAYERS = 12;
 export const CAPTURE_LAYERS = 19;
 
-const builder = (count: number, id: number) => new ShapeBuilder(count, mulberry32(1000 + id * 7919));
+interface CoreShapes {
+  shapes: [ShapeId, Float32Array][];
+  pins: Vec3[];
+}
 
-/** Genera todas las formas por capas, cada una en su propia tarea. */
+export interface ShapeJob {
+  count: number;
+  result: Promise<CoreShapes>;
+}
+
+/**
+ * Empieza a generar las formas de la historia en un worker, para que el hilo principal
+ * quede libre mientras cargan las fuentes y se prepara WebGL. El resultado es el mismo
+ * que en el hilo principal (mismo código y mismas semillas).
+ */
+export function startShapes(count: number, onProgress: (p: number) => void): ShapeJob {
+  const result = new Promise<CoreShapes>((resolve, reject) => {
+    const worker = new Worker(new URL('./shapes.worker.ts', import.meta.url), { type: 'module' });
+    const shapes: [ShapeId, Float32Array][] = [];
+    worker.onmessage = (e: MessageEvent<ShapeWorkerMessage>) => {
+      const msg = e.data;
+      if (msg.type === 'shape') {
+        shapes.push([msg.id, msg.data]);
+        onProgress(shapes.length / CORE.length);
+        return;
+      }
+      worker.terminate();
+      resolve({ shapes, pins: msg.pins });
+    };
+    worker.onerror = (err) => {
+      worker.terminate();
+      reject(err);
+    };
+    worker.postMessage(count);
+  });
+  return { count, result };
+}
+
+/**
+ * Copia a la textura las formas del worker. Si no hay worker (o falló), las genera en el
+ * hilo principal, una por tarea.
+ */
 export async function buildShapes(
   particles: Particles,
-  opts: { extra: boolean; onProgress: (p: number) => void },
+  opts: { extra: boolean; job: ShapeJob | null; onProgress: (p: number) => void },
 ) {
-  const list = [...CORE];
+  const fromWorker =
+    opts.job && opts.job.count === particles.count ? await opts.job.result.catch(() => null) : null;
+  const list: [ShapeId, Generator][] = [];
+  if (fromWorker) {
+    for (const [id, data] of fromWorker.shapes) particles.setShape(id, data);
+    setTerrainPins(fromWorker.pins);
+  } else {
+    list.push(...CORE);
+  }
   if (opts.extra) {
     const [extra, products] = await Promise.all([import('./shapes/extra'), import('./shapes/products')]);
     list.push(

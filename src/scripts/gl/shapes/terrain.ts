@@ -127,6 +127,15 @@ export function terrain(b: ShapeBuilder) {
 
 let pinTops: Vec3[] = [];
 
+/** Puntas de los postes del último terreno generado (el worker las pasa al hilo principal). */
+export function terrainPins(): Vec3[] {
+  return pinTops;
+}
+
+export function setTerrainPins(pins: Vec3[]) {
+  pinTops = pins;
+}
+
 export function terrainAnchors() {
   // Etiqueta POI en el poste más cercano a la esquina superior derecha.
   let poi: Vec3 = tilt([1.4, 0.8, -0.4]);

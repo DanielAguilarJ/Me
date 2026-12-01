@@ -5,7 +5,7 @@ import Lenis from 'lenis';
 import { env, detectTier, hasWebGL2, wait, yieldToMain } from './core/env';
 import { HALF_H, Stage, TIERS } from './gl/Stage';
 import { Pointer } from './gl/pointer';
-import { CAPTURE_LAYERS, CORE_LAYERS, buildShapes, buildTextShape } from './gl/buildShapes';
+import { CAPTURE_LAYERS, CORE_LAYERS, buildShapes, buildTextShape, startShapes } from './gl/buildShapes';
 import { Shape } from './gl/shapes/ids';
 import type { TextLine } from './gl/shapes/text';
 import { Story } from './story/Story';
@@ -49,6 +49,13 @@ async function boot() {
   if (capture) html.classList.add('is-capture');
 
   const preloader = capture ? null : new Preloader();
+  const onShapesProgress = (p: number) => preloader?.set(0.15 + p * 0.6);
+
+  // Las formas se generan desde ya en un worker, mientras cargan las fuentes y WebGL.
+  const canvas = document.querySelector<HTMLCanvasElement>('#gl');
+  const early = TIERS[detectTier()];
+  const shapeJob =
+    canvas && 'WebGL2RenderingContext' in window ? startShapes(early.texW * early.texH, onShapesProgress) : null;
 
   let lenis: Lenis | null = null;
   if (!reduced && !capture) {
@@ -73,7 +80,6 @@ async function boot() {
   // La sección fijada (pin) se crea antes que los triggers de la historia.
   initJourney(reduced);
 
-  const canvas = document.querySelector<HTMLCanvasElement>('#gl');
   let stage: Stage | null = null;
   let story: Story | null = null;
   let pointer: Pointer | null = null;
@@ -85,18 +91,16 @@ async function boot() {
     try {
       const tier = TIERS[detectTier()];
       stage = new Stage(canvas, tier, capture ? CAPTURE_LAYERS : CORE_LAYERS);
-      // La GPU compila mientras se generan las formas.
+      // La GPU compila mientras el worker termina las formas y aquí se dibuja el nombre.
       const compiled = stage.compile();
-      await buildShapes(stage.particles, {
-        extra: !!capture,
-        onProgress: (p) => preloader?.set(0.15 + p * 0.6),
-      });
+      await yieldToMain();
       buildTextShape(stage.particles, heroTextLines(), {
         width: stage.width,
         height: stage.height,
         halfW: stage.halfW,
         halfH: HALF_H,
       });
+      await buildShapes(stage.particles, { extra: !!capture, job: shapeJob, onProgress: onShapesProgress });
       stage.particles.commit();
       story = new Story(stage, document.querySelector('[data-gl-labels]'));
       pointer = new Pointer(stage, !reduced && !capture);
