@@ -158,8 +158,8 @@ export class Stage {
 
   /**
    * Empieza a compilar los shaders de la escena. Con composer la escena se dibuja en su
-   * búfer de entrada, así que se compila esa variante (la del lienzo solo hace falta si la
-   * calidad baja al mínimo).
+   * búfer de entrada, y para un render target three.js usa otra variante del programa que
+   * para el lienzo: se compila la que de verdad se va a usar.
    */
   compile(): Promise<unknown> {
     const { renderer } = this;

@@ -44,6 +44,8 @@ export function startShapes(count: number, onProgress: (p: number) => void): Sha
     };
     worker.postMessage(count);
   });
+  // Si nadie llega a usar el resultado (p. ej. sin WebGL), un fallo no debe salir en consola.
+  result.catch(() => undefined);
   return { count, result };
 }
 
