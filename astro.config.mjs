@@ -3,8 +3,8 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://danieljunco.com',
-  trailingSlash: 'ignore',
+  site: 'https://www.danieljunco.com',
+  trailingSlash: 'always',
   // Astro 7 usa compresión estilo JSX por defecto; mantenemos la de HTML
   // para no perder espacios entre elementos en línea.
   compressHTML: true,

@@ -16,7 +16,7 @@ export const profile = {
     es: '/cv/Kevin-Daniel-Aguilar-Junco-CV-ES.pdf',
     en: '/cv/Kevin-Daniel-Aguilar-Junco-CV-EN.pdf',
   },
-  site: 'https://danieljunco.com',
+  site: 'https://www.danieljunco.com',
 };
 
 /** Escenas 3D en el orden en que aparecen al hacer scroll. */

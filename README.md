@@ -85,7 +85,7 @@ src/
   components/      Secciones de la página (.astro)
   data/content.ts  Textos en español e inglés
   layouts/         <head>, metadatos y fuentes
-  pages/           /, /en/ y 404
+  pages/           /, /en/, 404 y robots.txt
   scripts/
     gl/            Escena Three.js: partículas, figuras y shaders
     story/         Scroll → capítulo → figura, y etiquetas sobre la escena
@@ -110,11 +110,16 @@ El sitio es estático: `npm run build` genera `dist/` y no hace falta adaptador.
 
 1. Importa el repositorio en Vercel. Detecta Astro solo (`npm run build`,
    carpeta `dist`) y publica de nuevo con cada push a `main`.
-2. En **Settings → Domains** agrega `danieljunco.com` y `www.danieljunco.com`,
-   con una redirección de uno al otro.
+2. En **Settings → Domains** agrega `www.danieljunco.com` como dominio principal
+   y `danieljunco.com` con una redirección a `www`.
 3. En el DNS de Hostinger crea los registros que muestra Vercel: un registro A
    para `@` y un CNAME para `www`. Antes borra los registros del dominio
    estacionado, incluido cualquier AAAA.
+
+Las URL canónicas, el sitemap y `robots.txt` usan `www.danieljunco.com`, que
+sale de `site` en `astro.config.mjs`. Si algún día inviertes la redirección en
+Vercel, cambia `site` y `profile.site` (en `src/data/content.ts`) al nuevo
+dominio principal.
 
 `vercel.json` le indica al navegador que guarde por un año los archivos de
 `/_astro/`, que llevan un hash en el nombre y cambian de nombre en cada versión.
