@@ -111,12 +111,15 @@ async function boot() {
       preloader?.set(0.92);
     } catch (err) {
       console.error('[gl] no se pudo iniciar WebGL', err);
+      shapeJob?.cancel();
       stage?.renderer.dispose();
       stage = null;
       story = null;
       html.classList.add('no-webgl');
     }
   } else {
+    // Sin WebGL las formas no se usan: se detiene el worker para no gastar CPU.
+    shapeJob?.cancel();
     html.classList.add('no-webgl');
   }
 

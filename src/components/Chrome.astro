@@ -78,8 +78,7 @@ const subParts = (text: string) =>
   <!-- Sin aria-label: el nombre accesible sale del texto visible (WCAG 2.5.3) más el destino oculto. -->
   <a class="brand" href="#top">
     <span class="brand__mark">DJ</span>
-    <span class="brand__name">{profile.shortName}</span>
-    <span class="visually-hidden">: {t.ui.chapters[0]}</span>
+    <span class="brand__name">{profile.shortName}</span><span class="visually-hidden">: {t.ui.chapters[0]}</span>
   </a>
   <nav class="nav" aria-label={t.ui.menu}>
     <ul>
