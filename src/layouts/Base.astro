@@ -11,6 +11,7 @@ import manropeUrl from '@fontsource-variable/manrope/files/manrope-latin-wght-no
 import outlineUrl from '../assets/fonts/unbounded-outline-700.woff2?url';
 import { content, profile, type Lang } from '../data/content';
 import { buildStructuredData } from '../lib/structured-data';
+import { lastModified } from '../lib/last-modified.mjs';
 
 interface Props {
   lang: Lang;
@@ -48,7 +49,8 @@ const robots = noindex
 const googleSiteVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
 const pageTitle = title ?? t.meta.title;
 
-const jsonLd = buildStructuredData({ lang, site, canonical, esUrl, enUrl, ogImage, noindex });
+// Misma fecha que el <lastmod> del sitemap (último commit que tocó el contenido).
+const jsonLd = buildStructuredData({ lang, site, canonical, esUrl, enUrl, ogImage, noindex, dateModified: lastModified() });
 ---
 
 <!doctype html>
@@ -101,7 +103,7 @@ const jsonLd = buildStructuredData({ lang, site, canonical, esUrl, enUrl, ogImag
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={t.meta.ogAlt} />
 
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
     <script is:inline>
       document.documentElement.classList.replace('no-js', 'js');
       setTimeout(function () {

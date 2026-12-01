@@ -85,6 +85,7 @@ src/
   components/      Secciones de la página (.astro)
   data/content.ts  Textos en español e inglés
   layouts/         <head>, metadatos y fuentes
+  lib/             Datos estructurados (JSON-LD) y fecha de última modificación (git)
   pages/           /, /en/, 404 y robots.txt
   scripts/
     gl/            Escena Three.js: partículas, figuras y shaders

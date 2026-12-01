@@ -109,7 +109,8 @@ export function buildStructuredData(input: StructuredDataInput): Record<string, 
     honorificPrefix: t.hero.prefix,
     alternateName: profile.shortName,
     url: home,
-    image: { '@id': id.image },
+    // Sin `image`: la imagen para compartir no es una foto de la persona y Google pide no usar
+    // imágenes genéricas como foto de perfil. Si hay una foto real, va aquí.
     jobTitle: t.hero.role,
     description: t.meta.description,
     address: { '@type': 'PostalAddress', addressLocality: 'Aguascalientes', addressCountry: 'MX' },
