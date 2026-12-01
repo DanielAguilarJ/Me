@@ -62,12 +62,14 @@ export function initMarquee(getVelocity: () => number, reduced: boolean) {
     if (!track || reduced) return;
     let x = 0;
     let dir = 1;
+    // El ancho se mide solo cuando cambia: leerlo en cada cuadro forzaba un cálculo de layout.
+    let w = 0;
+    new ResizeObserver(() => (w = track.scrollWidth / 2)).observe(track);
     gsap.ticker.add((_, delta) => {
       const v = getVelocity();
       if (Math.abs(v) > 0.5) dir = Math.sign(v);
       const speed = (40 + Math.min(Math.abs(v) * 14, 900)) * dir;
       x -= (speed * delta) / 1000;
-      const w = track.scrollWidth / 2;
       if (w > 0) {
         if (x <= -w) x += w;
         if (x > 0) x -= w;
