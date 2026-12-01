@@ -31,4 +31,18 @@ export function hasWebGL2(): boolean {
 }
 
 export const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+
+/**
+ * Cede el hilo principal para partir el trabajo largo en tareas cortas. A diferencia de
+ * requestAnimationFrame, también avanza en pestañas ocultas.
+ */
+export function yieldToMain(): Promise<void> {
+  const scheduler = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  if (scheduler?.yield) return scheduler.yield();
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    channel.port1.onmessage = () => resolve();
+    channel.port2.postMessage(null);
+  });
+}
 export const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));

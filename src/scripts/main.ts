@@ -2,7 +2,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
-import { env, detectTier, hasWebGL2, wait } from './core/env';
+import { env, detectTier, hasWebGL2, wait, yieldToMain } from './core/env';
 import { HALF_H, Stage, TIERS } from './gl/Stage';
 import { Pointer } from './gl/pointer';
 import { CAPTURE_LAYERS, CORE_LAYERS, buildShapes, buildTextShape } from './gl/buildShapes';
@@ -77,10 +77,16 @@ async function boot() {
   let stage: Stage | null = null;
   let story: Story | null = null;
   let pointer: Pointer | null = null;
-  if (canvas && hasWebGL2()) {
+  // El arranque cede el hilo entre etapas para no formar tareas largas; el orden no cambia.
+  await yieldToMain();
+  const webgl = !!canvas && hasWebGL2();
+  await yieldToMain();
+  if (canvas && webgl) {
     try {
       const tier = TIERS[detectTier()];
       stage = new Stage(canvas, tier, capture ? CAPTURE_LAYERS : CORE_LAYERS);
+      // La GPU compila mientras se generan las formas.
+      const compiled = stage.compile();
       await buildShapes(stage.particles, {
         extra: !!capture,
         onProgress: (p) => preloader?.set(0.15 + p * 0.6),
@@ -95,7 +101,8 @@ async function boot() {
       story = new Story(stage, document.querySelector('[data-gl-labels]'));
       pointer = new Pointer(stage, !reduced && !capture);
       stage.particles.uniforms.uMotion.value = reduced ? 0.15 : 1;
-      await stage.renderer.compileAsync(stage.scene, stage.camera).catch(() => undefined);
+      await compiled;
+      await stage.warmUp();
       stage.render(0, 0);
       preloader?.set(0.92);
     } catch (err) {
@@ -110,13 +117,15 @@ async function boot() {
   }
 
   // Interfaz
+  await yieldToMain();
   const nav = initNav(lenis);
   initClock();
   const hudEl = document.querySelector<HTMLElement>('[data-hud]');
   const chapters: string[] = JSON.parse(hudEl?.dataset.chapters ?? '[]');
   const setChapter = initHud(chapters, lenis);
   if (story) story.onChapter = (i) => setChapter(i);
-  initReveals(reduced);
+  await initReveals(reduced);
+  await yieldToMain();
   initTagSphere(reduced);
   initSensor(reduced);
   let fallbackTest = 0;

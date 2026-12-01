@@ -11,7 +11,7 @@ import { specimen } from './shapes/specimen';
 import { terrain } from './shapes/terrain';
 import { galaxy, nebula, tunnel } from './shapes/space';
 import { textShape, type TextLine, type ViewInfo } from './shapes/text';
-import { nextFrame } from '../core/env';
+import { yieldToMain } from '../core/env';
 
 type Generator = (b: ShapeBuilder) => Float32Array;
 
@@ -34,7 +34,7 @@ export const CAPTURE_LAYERS = 19;
 
 const builder = (count: number, id: number) => new ShapeBuilder(count, mulberry32(1000 + id * 7919));
 
-/** Genera todas las formas por capas, cediendo un frame entre cada una. */
+/** Genera todas las formas por capas, cada una en su propia tarea. */
 export async function buildShapes(
   particles: Particles,
   opts: { extra: boolean; onProgress: (p: number) => void },
@@ -54,10 +54,11 @@ export async function buildShapes(
   }
   for (let i = 0; i < list.length; i++) {
     const [id, gen] = list[i];
+    await yieldToMain();
     particles.setShape(id, gen(builder(particles.count, id)));
     opts.onProgress((i + 1) / list.length);
-    await nextFrame();
   }
+  await yieldToMain();
 }
 
 /** Forma del nombre en partículas (depende de la posición del texto en pantalla). */

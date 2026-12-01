@@ -1,6 +1,10 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
+import { yieldToMain } from '../core/env';
+
+/** Títulos que se dividen por tarea (cada SplitText mide y reorganiza el DOM). */
+const SPLITS_PER_TASK = 4;
 
 /**
  * Animaciones de entrada ligadas al scroll:
@@ -8,11 +12,15 @@ import { SplitText } from 'gsap/SplitText';
  * - [data-reveal]: bloques que aparecen con un leve desplazamiento.
  * - [data-count]: contadores numéricos.
  * - [data-meter]: barras de nivel (idiomas).
+ *
+ * Cede el hilo entre grupos para no formar una tarea larga; los ScrollTrigger se crean en
+ * el mismo orden.
  */
-export function initReveals(reduced: boolean) {
-  const splits = gsap.utils.toArray<HTMLElement>('[data-split]');
-  splits.forEach((el) => {
-    if (reduced) return;
+export async function initReveals(reduced: boolean) {
+  const splits = reduced ? [] : gsap.utils.toArray<HTMLElement>('[data-split]');
+  for (let i = 0; i < splits.length; i++) {
+    if (i > 0 && i % SPLITS_PER_TASK === 0) await yieldToMain();
+    const el = splits[i];
     SplitText.create(el, {
       type: 'lines,words',
       mask: 'lines',
@@ -29,8 +37,9 @@ export function initReveals(reduced: boolean) {
         });
       },
     });
-  });
+  }
 
+  await yieldToMain();
   if (!reduced) {
     gsap.set('[data-reveal]', { autoAlpha: 0 });
     ScrollTrigger.batch('[data-reveal]', {
